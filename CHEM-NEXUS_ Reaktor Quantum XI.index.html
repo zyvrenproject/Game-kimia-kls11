@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHEM-NEXUS: REAKTOR QUANTUM XI // Laboratorium Kimia Kelas 11</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            panel: 'rgba(13, 21, 38, 0.78)',
+            cyanGlow: '#00f5d4',
+            plasma: '#9b5de5',
+            exotherm: '#ff5400',
+            emeraldNeon: '#00e676',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #070b14;
+      --neon-cyan: #00f5d4;
+      --neon-purple: #9b5de5;
+      --neon-orange: #ff5400;
+      --neon-emerald: #00e676;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Glassmorphism Cyber Panels */
+    .cyber-panel {
+      background: linear-gradient(145deg, rgba(14, 23, 42, 0.85), rgba(8, 13, 25, 0.92));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 245, 212, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .cyber-panel-purple {
+      background: linear-gradient(145deg, rgba(22, 16, 44, 0.85), rgba(10, 12, 26, 0.92));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(155, 93, 229, 0.35);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 20px rgba(155, 93, 229, 0.12);
+    }
+
+    .cyber-btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cyber-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.35);
+    }
+    .cyber-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+    .cyber-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .neon-text-cyan {
+      text-shadow: 0 0 12px rgba(0, 245, 212, 0.55);
+    }
+    .neon-text-purple {
+      text-shadow: 0 0 12px rgba(155, 93, 229, 0.6);
+    }
+    .neon-text-orange {
+      text-shadow: 0 0 12px rgba(255, 84, 0, 0.6);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(30, 41, 59, 0.9);
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 245, 212, 0.3);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #00f5d4;
+      cursor: pointer;
+      box-shadow: 0 0 12px #00f5d4;
+      border: 2px solid #070b14;
+    }
+
+    /* Subtle Scanline Overlay */
+    .scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 245, 212, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- Full-Screen Background Molecular Simulation Canvas -->
+  <canvas id="bg-molecular-canvas" class="fixed inset-0 w-full h-full z-0 pointer-events-none"></canvas>
+  <div class="fixed inset-0 scanlines z-0 opacity-40"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Main Application Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5">
+
+    <!-- Top Telemetry Navigation Bar -->
+    <header class="cyber-panel rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('hub')">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-400/20 to-purple-600/30 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,245,212,0.3)]">
+          <!-- Quantum Atom SVG -->
+          <svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(90 12 12)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white">CHEM-NEXUS</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">XI-OS v2.6</span>
+          </div>
+          <p class="text-[11px] font-mono text-slate-400 hidden sm:block">NEXUS LABS // DIVISI KIMIA KELAS XI</p>
+        </div>
+      </div>
+
+      <!-- Player Rank & XP Telemetry -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 text-[11px] font-mono">
+              <span id="hud-rank" class="text-cyan-300 font-bold">PRAKTIKAN</span>
+              <span id="hud-xp-text" class="text-slate-400">0 / 500 XP</span>
+            </div>
+            <div class="w-28 sm:w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+              <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-500 transition-all duration-500" style="width: 5%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Tools -->
+        <button onclick="app.toggleModal('formula-modal')" title="Buku Saku Rumus Kimia XI" class="cyber-btn p-2.5 rounded-xl bg-slate-900/90 border border-purple-500/40 text-purple-300 hover:text-white flex items-center gap-1.5 text-xs font-mono font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="hidden md:inline">Rumus</span>
+        </button>
+
+        <button onclick="app.toggleModal('github-modal')" title="Ekspor & Panduan GitHub Pages" class="cyber-btn p-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-300 hover:text-white flex items-center gap-1.5 text-xs font-mono font-semibold">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span class="hidden md:inline">GitHub</span>
+        </button>
+
+        <button id="sound-toggle-btn" onclick="audioEngine.toggleMute()" title="Suara Efek Sintesis" class="cyber-btn p-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-cyan-300">
+          <svg id="sound-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="sound-icon-off" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- DYNAMIC VIEW CONTAINER -->
+    <main id="app-view" class="flex-1 flex flex-col"></main>
+
+    <!-- Footer Status -->
+    <footer class="mt-6 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+      <div>STATUS REAKTOR: <span class="text-emerald-400">STABIL // ONLINE</span> • KURIKULUM MERDEKA KIMIA XI</div>
+      <div>DISIAPKAN UNTUK DEPLOYMENT GITHUB PAGES (SINGLE-FILE ARCHITECTURE)</div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: BUKU SAKU RUMUS KIMIA XI -->
+  <div id="formula-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-6">
+    <div class="cyber-panel rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden border-purple-500/40">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping"></span>
+          <h2 class="font-display font-bold text-base sm:text-lg text-purple-300 tracking-wide">BUKU SAKU RUMUS & KONSTANTA KIMIA XI</h2>
+        </div>
+        <button onclick="app.toggleModal('formula-modal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 font-mono text-xs px-3">TUTUP [ESC]</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <!-- Card 1 -->
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-cyan-500/25">
+          <h3 class="font-display text-xs font-bold text-cyan-300 uppercase mb-2">1. Laju Reaksi & Orde</h3>
+          <ul class="space-y-1.5 font-mono text-xs text-slate-300">
+            <li>• Persamaan Laju: <span class="text-cyan-300">v = k [A]ˣ [B]ʸ</span></li>
+            <li>• Orde Total: <span class="text-cyan-300">n = x + y</span></li>
+            <li>• Pengaruh Suhu: <span class="text-cyan-300">v₂ = v₁ · (Δv)^((T₂ - T₁)/ΔT)</span></li>
+            <li>• Katalis menurunkan <span class="text-amber-300">Energi Aktivasi (Ea)</span> tanpa mengubah ΔH.</li>
+          </ul>
+        </div>
+        <!-- Card 2 -->
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-purple-500/25">
+          <h3 class="font-display text-xs font-bold text-purple-300 uppercase mb-2">2. Kesetimbangan Kimia (Kc & Kp)</h3>
+          <ul class="space-y-1.5 font-mono text-xs text-slate-300">
+            <li>• <span class="text-purple-300">Kc = [Produk]^p / [Reaktan]^r</span> (fase gas & aq saja)</li>
+            <li>• <span class="text-purple-300">Kp = Kc · (R · T)^Δn</span> | Δn = Σkoef gas kanan - kiri</li>
+            <li>• Le Chatelier: Suhu ↑ → geser ke <span class="text-amber-300">Endoterm (ΔH &gt; 0)</span></li>
+            <li>• Tekanan ↑ (Vol ↓) → geser ke <span class="text-emerald-300">jumlah mol gas terkecil</span>.</li>
+          </ul>
+        </div>
+        <!-- Card 3 -->
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-emerald-500/25">
+          <h3 class="font-display text-xs font-bold text-emerald-300 uppercase mb-2">3. Asam-Basa, Buffer & Hidrolisis</h3>
+          <ul class="space-y-1.5 font-mono text-xs text-slate-300">
+            <li>• Asam Kuat: <span class="text-emerald-300">[H⁺] = M · a</span> | Lemah: <span class="text-emerald-300">[H⁺] = √(Ka · M)</span></li>
+            <li>• Buffer Asam: <span class="text-emerald-300">[H⁺] = Ka · (mol asam lemah / mol basa konj)</span></li>
+            <li>• Hidrolisis Basa (Garam dari AL + BK): <span class="text-emerald-300">[OH⁻] = √((Kw / Ka) · [Garam])</span></li>
+            <li>• Titrasi Titik Ekivalen: <span class="text-cyan-300">Ma · Va · a = Mb · Vb · b</span></li>
+          </ul>
+        </div>
+        <!-- Card 4 -->
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-orange-500/25">
+          <h3 class="font-display text-xs font-bold text-orange-300 uppercase mb-2">4. Termokimia, Ksp & Konstanta</h3>
+          <ul class="space-y-1.5 font-mono text-xs text-slate-300">
+            <li>• Kalorimeter: <span class="text-orange-300">q = m · c · ΔT</span> ; <span class="text-orange-300">ΔH = -q / mol</span></li>
+            <li>• Energi Ikatan: <span class="text-orange-300">ΔH = ΣD(pemutusan kiri) - ΣD(pembentukan kanan)</span></li>
+            <li>• Konstanta: <span class="text-cyan-300">Kw = 10⁻¹⁴</span> | <span class="text-cyan-300">R = 0,082 L·atm/mol·K</span></li>
+            <li>• Logaritma: <span class="text-amber-300">log 2 = 0,30</span> | <span class="text-amber-300">log 3 = 0,48</span> | <span class="text-amber-300">log 5 = 0,70</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EKSPOR & PANDUAN GITHUB REPOSITORY -->
+  <div id="github-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-6">
+    <div class="cyber-panel rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden border-emerald-500/40">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h2 class="font-display font-bold text-base sm:text-lg text-emerald-300 tracking-wide">PORTFOLIO GITHUB & DEPLOYMENT</h2>
+        </div>
+        <button onclick="app.toggleModal('github-modal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 font-mono text-xs px-3">TUTUP</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-emerald-300">1. Unduh File Siap Push (`index.html`)</h3>
+            <p class="text-xs text-slate-300 mt-0.5">File tunggal mandiri tanpa dependensi lokal. Langsung upload ke repositori GitHub Anda.</p>
+          </div>
+          <button onclick="app.downloadSourceHTML()" class="cyber-btn shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs font-mono">
+            UNDUH INDEX.HTML
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-cyan-300 text-xs font-mono uppercase">2. Template Profesional `README.md` (Salin untuk Repo Anda)</h3>
+            <button onclick="app.copyReadme()" class="cyber-btn px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono text-xs">
+              SALIN README.MD
+            </button>
+          </div>
+          <textarea id="readme-template" readonly class="w-full h-56 rounded-xl bg-slate-950 border border-slate-700 p-3 font-mono text-xs text-slate-300 focus:outline-none"># ⚛️ CHEM-NEXUS: REAKTOR QUANTUM XI
+
+![Version](https://img.shields.io/badge/version-2.6.0-00f5d4?style=for-the-badge)
+![Kurikulum](https://img.shields.io/badge/Kimia_Kelas_11-Kurikulum_Merdeka-9b5de5?style=for-the-badge)
+![Tech](https://img.shields.io/badge/HTML5_Canvas-Web_Audio_API-00e676?style=for-the-badge)
+
+Game simulasi laboratorium interaktif dan tantangan analitis berbasis web untuk mata pelajaran **Kimia Kelas XI SMA/MA**.
+
+## ✨ Fitur Utama
+- **Sektor 1 — Laju Reaksi & Teori Tumbukan**: Simulasi partikel molekuler real-time dengan kontrol Suhu (K), Konsentrasi (M), Luas Permukaan, dan Katalis (grafik Profil Energi Aktivasi $E_a$).
+- **Sektor 2 — Kesetimbangan Kimia (Le Chatelier)**: Reaktor gas reversibel dinamis (Proses Haber-Bosch) dengan piston tekanan dan perhitungan $K_c$ / $K_p$.
+- **Sektor 3 — Titrasi & Spektrum pH**: Simulasi buret digital interaktif, kurva titrasi real-time, perubahan warna indikator (PP, BTB, Metil Merah), serta kalkulasi Buffer & Hidrolisis.
+- **Sektor 4 — Termokimia & Hidrokarbon Overdrive**: Tantangan cepat Hukum Hess, Energi Ikatan ($\Delta H$), Kelarutan ($K_{sp}$), dan Tata Nama IUPAC.
+- **Sektor 5 — Boss Reaktor Quantum**: Pertarungan stabilisasi inti reaktor dengan sistem HP, Perisai Kombo, dan progresi pangkat otomatis.
+
+## 🚀 Cara Menjalankan di GitHub Pages
+1. Upload file `index.html` ini ke repositori GitHub baru Anda.
+2. Buka **Settings** > **Pages** pada repositori.
+3. Pada bagian **Branch**, pilih `main` dan folder `/ (root)`, lalu klik **Save**.
+4. Game langsung dapat dimainkan secara online melalui tautan GitHub Pages Anda!</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. PROCEDURAL WEB AUDIO SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
+     * =========================================================================
+     */
+    class QuantumAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        document.getElementById('sound-icon-on').classList.toggle('hidden', this.muted);
+        document.getElementById('sound-icon-off').classList.toggle('hidden', !this.muted);
+        if (!this.muted) {
+          this.init();
+          this.playClick();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playClick() {
+        this.playTone(680, 'triangle', 0.07, 0.08, 920);
+      }
+
+      playDrop() {
+        this.playTone(520, 'sine', 0.11, 0.1, 880);
+      }
+
+      playSuccess() {
+        this.playTone(523.25, 'triangle', 0.12, 0.14);
+        setTimeout(() => this.playTone(659.25, 'triangle', 0.12, 0.14), 80);
+        setTimeout(() => this.playTone(783.99, 'triangle', 0.22, 0.16), 160);
+      }
+
+      playError() {
+        this.playTone(210, 'sawtooth', 0.25, 0.14, 110);
+      }
+
+      playLevelUp() {
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 'sine', 0.2, 0.15), i * 95);
+        });
+      }
+    }
+
+    const audioEngine = new QuantumAudioEngine();
+
+    /**
+     * =========================================================================
+     * 2. AMBIENT MOLECULAR PARTICLE BACKGROUND SIMULATION
+     * =========================================================================
+     */
+    class AmbientMolecularCanvas {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.particles = [];
+        this.mouse = { x: -999, y: -999 };
+        this.energyMultiplier = 1;
+        this.resize();
+        this.initParticles();
+
+        window.addEventListener('resize', () => this.resize());
+        window.addEventListener('mousemove', (e) => {
+          this.mouse.x = e.clientX;
+          this.mouse.y = e.clientY;
+        });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches[0]) {
+            this.mouse.x = e.touches[0].clientX;
+            this.mouse.y = e.touches[0].clientY;
+          }
+        }, { passive: true });
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      initParticles() {
+        const count = Math.min(55, Math.floor((window.innerWidth * window.innerHeight) / 24000));
+        const palette = ['#00f5d4', '#9b5de5', '#ff5400', '#00e676'];
+        this.particles = [];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * this.canvas.height,
+            vx: (Math.random() - 0.5) * 0.75,
+            vy: (Math.random() - 0.5) * 0.75,
+            radius: Math.random() * 2.6 + 1.4,
+            color: palette[i % palette.length]
+          });
+        }
+      }
+
+      animate() {
+        const { ctx, canvas, particles, mouse } = this;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx * this.energyMultiplier;
+          p.y += p.vy * this.energyMultiplier;
+
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+          // Subtle repulsion from cursor
+          const dxMouse = p.x - mouse.x;
+          const dyMouse = p.y - mouse.y;
+          const distMouse = Math.hypot(dxMouse, dyMouse);
+          if (distMouse < 120 && distMouse > 0) {
+            p.x += (dxMouse / distMouse) * 1.4;
+            p.y += (dyMouse / distMouse) * 1.4;
+          }
+
+          // Draw Covalent Bond Lines between nearby atoms
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 135) {
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(0, 245, 212, ${(1 - dist / 135) * 0.16})`;
+              ctx.lineWidth = 1;
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+
+          // Draw Atom Node
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 0.65;
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(() => this.animate());
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. GRADE 11 CHEMISTRY CURRICULUM DATABASE (KURIKULUM MERDEKA)
+     * =========================================================================
+     */
+    const QUESTION_BANK = {
+      laju: [
+        {
+          q: "Dari percobaan reaksi 2NO(g) + Br₂(g) → 2NOBr(g) diperoleh data: jika [NO] dinaikkan 2 kali pada [Br₂] tetap, laju reaksi naik 4 kali. Jika [Br₂] dinaikkan 3 kali pada [NO] tetap, laju naik 3 kali. Persamaan laju reaksinya adalah...",
+          options: ["v = k [NO]² [Br₂]", "v = k [NO] [Br₂]²", "v = k [NO]² [Br₂]²", "v = k [NO] [Br₂]"],
+          answer: 0,
+          exp: "Orde terhadap NO: (2)^x = 4 → x = 2. Orde terhadap Br₂: (3)^y = 3 → y = 1. Jadi v = k [NO]² [Br₂]."
+        },
+        {
+          q: "Setiap kenaikan suhu sebesar 10°C, laju suatu reaksi menjadi 2 kali lebih cepat. Jika pada suhu 30°C reaksi berlangsung selama 48 menit, maka pada suhu 60°C reaksi akan berlangsung selama...",
+          options: ["6 menit", "12 menit", "8 menit", "3 menit"],
+          answer: 0,
+          exp: "ΔT = 60 - 30 = 30°C (3 kali kenaikan 10°C). Laju naik 2³ = 8 kali lebih cepat, sehingga waktu menjadi 48 / 8 = 6 menit."
+        },
+        {
+          q: "Menurut Teori Tumbukan, katalis mempercepat laju reaksi dengan cara...",
+          options: [
+            "Menurunkan energi aktivasi (Ea) melalui jalur reaksi alternatif",
+            "Meningkatkan energi kinetik rata-rata molekul reaktan",
+            "Memperbesar nilai perubahan entalpi (ΔH) reaksi",
+            "Meningkatkan frekuensi tumbukan total tanpa mengubah Ea"
+          ],
+          answer: 0,
+          exp: "Katalis menyediakan mekanisme reaksi alternatif dengan Energi Aktivasi (Ea) yang lebih rendah sehingga lebih banyak partikel melampaui ambang energi."
+        },
+        {
+          q: "Serbuk pualam (CaCO₃) bereaksi jauh lebih cepat dengan larutan HCl 1 M dibandingkan bongkahan pualam bermassa sama karena...",
+          options: [
+            "Luas permukaan bidang sentuh serbuk lebih besar sehingga peluang tumbukan efektif meningkat",
+            "Energi aktivasi serbuk lebih rendah daripada bongkahan",
+            "Konsentrasi ion H⁺ meningkat saat bereaksi dengan serbuk",
+            "Suhu larutan otomatis naik sebelum tumbukan terjadi"
+          ],
+          answer: 0,
+          exp: "Memperkecil ukuran partikel memperluas bidang sentuh antar pereaksi sehingga frekuensi tumbukan efektif meningkat drastis."
+        }
+      ],
+      kesetimbangan: [
+        {
+          q: "Pada reaksi kesetimbangan industri amonia: N₂(g) + 3H₂(g) ⇌ 2NH₃(g)  ΔH = -92 kJ. Agar produksi gas NH₃ maksimal, kondisi yang tepat adalah...",
+          options: [
+            "Suhu diturunkan dan tekanan diperbesar",
+            "Suhu dinaikkan dan tekanan diperkecil",
+            "Suhu dinaikkan dan volume diperbesar",
+            "Menambahkan gas inert pada volume tetap"
+          ],
+          answer: 0,
+          exp: "Reaksi eksoterm (ΔH < 0) bergeser ke kanan jika suhu diturunkan. Koefisien gas kanan (2) < kiri (4), sehingga bergeser ke kanan jika tekanan diperbesar."
+        },
+        {
+          q: "Dalam ruang 2 Liter terdapat kesetimbangan: 2SO₃(g) ⇌ 2SO₂(g) + O₂(g). Jika pada saat setimbang terdapat 0,4 mol SO₃, 0,4 mol SO₂, dan 0,2 mol O₂, maka harga Kc adalah...",
+          options: ["0,10", "0,20", "0,40", "0,05"],
+          answer: 0,
+          exp: "Molaritas (mol/2L): [SO₃] = 0,2 M; [SO₂] = 0,2 M; [O₂] = 0,1 M. Kc = ([SO₂]²[O₂]) / [SO₃]² = (0,2² × 0,1) / 0,2² = 0,10."
+        },
+        {
+          q: "Diketahui kesetimbangan heterogen: CaCO₃(s) ⇌ CaO(s) + CO₂(g). Rumus tetapan kesetimbangan Kc yang benar adalah...",
+          options: ["Kc = [CO₂]", "Kc = [CaO][CO₂] / [CaCO₃]", "Kc = 1 / [CO₂]", "Kc = [CO₂] / [CaCO₃]"],
+          answer: 0,
+          exp: "Zat berfase padat murni (s) dan cair murni (l) memiliki konsentrasi tetap sehingga tidak dimasukkan ke dalam persamaan Kc."
+        },
+        {
+          q: "Hubungan antara Kp dan Kc pada reaksi N₂(g) + 3H₂(g) ⇌ 2NH₃(g) pada suhu T Kelvin adalah...",
+          options: ["Kp = Kc · (RT)⁻²", "Kp = Kc · (RT)²", "Kp = Kc · (RT)⁴", "Kp = Kc"],
+          answer: 0,
+          exp: "Δn = jumlah koefisien gas produk - reaktan = 2 - (1 + 3) = -2. Jadi Kp = Kc · (RT)^(-2)."
+        }
+      ],
+      asambasa: [
+        {
+          q: "Berapakah pH larutan penyangga yang dibuat dengan mencampurkan 100 mL CH₃COOH 0,2 M (Ka = 10⁻⁵) dengan 100 mL NaOH 0,1 M?",
+          options: ["5,0", "4,7", "5,3", "9,0"],
+          answer: 0,
+          exp: "Mol CH₃COOH awal = 20 mmol, mol NaOH = 10 mmol. Sisa CH₃COOH = 10 mmol, terbentuk CH₃COONa = 10 mmol. [H⁺] = Ka × (10/10) = 10⁻⁵ → pH = 5,0."
+        },
+        {
+          q: "Larutan garam NH₄Cl 0,1 M mengalami hidrolisis sebagian. Jika diketahui Kb NH₃ = 10⁻⁵ dan Kw = 10⁻¹⁴, maka pH larutan tersebut adalah...",
+          options: ["5,0", "9,0", "5,5", "8,5"],
+          answer: 0,
+          exp: "NH₄Cl berasal dari asam kuat & basa lemah (bersifat asam). [H⁺] = √((Kw/Kb) × M) = √((10⁻¹⁴/10⁻⁵) × 0,1) = √(10⁻¹⁰) = 10⁻⁵ → pH = 5,0."
+        },
+        {
+          q: "Sebanyak 25 mL larutan H₂SO₄ dititrasi dengan larutan NaOH 0,2 M menggunakan indikator fenolftalein. Jika titik akhir titrasi tercapai pada volume NaOH 50 mL, kemolaran H₂SO₄ adalah...",
+          options: ["0,20 M", "0,40 M", "0,10 M", "0,25 M"],
+          answer: 0,
+          exp: "Ma · Va · a = Mb · Vb · b → Ma × 25 × 2 = 0,2 × 50 × 1 → 50 Ma = 10 → Ma = 0,20 M."
+        },
+        {
+          q: "Di antara pasangan larutan berikut, manakah yang membentuk sistem larutan penyangga (buffer) basa?",
+          options: [
+            "100 mL NH₄OH 0,2 M + 100 mL HCl 0,1 M",
+            "100 mL NH₄OH 0,1 M + 100 mL HCl 0,1 M",
+            "100 mL CH₃COOH 0,2 M + 100 mL NaOH 0,1 M",
+            "100 mL NaOH 0,2 M + 100 mL HCl 0,1 M"
+          ],
+          answer: 0,
+          exp: "Buffer basa terbentuk dari sisa basa lemah (NH₄OH bersisa 10 mmol) dan asam konjugasinya (NH₄Cl 10 mmol)."
+        }
+      ],
+      termohidro: [
+        {
+          q: "Diketahui energi ikatan rata-rata: C=C (614 kJ/mol), C-C (348 kJ/mol), C-H (413 kJ/mol), H-H (436 kJ/mol). Hitung ΔH reaksi adisi: C₂H₄(g) + H₂(g) → C₂H₆(g)!",
+          options: ["-124 kJ/mol", "+124 kJ/mol", "-288 kJ/mol", "+288 kJ/mol"],
+          answer: 0,
+          exp: "ΔH = ΣD(putus) - ΣD(bentuk) = [D(C=C) + 4D(C-H) + D(H-H)] - [D(C-C) + 6D(C-H)] = (614 + 436) - (348 + 2×413) = 1050 - 1174 = -124 kJ/mol."
+        },
+        {
+          q: "Nama IUPAC yang tepat untuk senyawa alkana dengan struktur CH₃-CH(CH₃)-CH₂-CH(C₂H₅)-CH₃ adalah...",
+          options: [
+            "2,4-dimetilheksana",
+            "2-etil-4-metilpentana",
+            "3,5-dimetilheksana",
+            "2,4-dimetilpentana"
+          ],
+          answer: 0,
+          exp: "Rantai terpanjang terdiri dari 6 atom karbon (heksana) karena gugus -C₂H₅ diperpanjang. Penomoran dari ujung terdekat cabang menghasilkan 2,4-dimetilheksana."
+        },
+        {
+          q: "Kelompok proses berikut yang seluruhnya merupakan reaksi EKSOTERM adalah...",
+          options: [
+            "Pembakaran metana, respirasi sel, dan netralisasi asam-basa",
+            "Fotosintesis, pencairan es batu, dan dekomposisi termal CaCO₃",
+            "Penguapan air, pembakaran kayu, dan pelarutan urea yang terasa dingin",
+            "Elektrolisis air, respirasi, dan perkaratan besi"
+          ],
+          answer: 0,
+          exp: "Reaksi eksoterm melepaskan kalor dari sistem ke lingkungan (ΔH < 0), seperti pembakaran, respirasi, dan reaksi netralisasi."
+        },
+        {
+          q: "Jika hasil kali kelarutan (Ksp) Ag₂CrO₄ adalah 4 × 10⁻¹², maka kelarutan molar (s) Ag₂CrO₄ dalam air murni adalah...",
+          options: ["10⁻⁴ mol/L", "2 × 10⁻⁴ mol/L", "10⁻⁶ mol/L", "2 × 10⁻⁶ mol/L"],
+          answer: 0,
+          exp: "Ag₂CrO₄ ⇌ 2Ag⁺ + CrO₄²⁻ → Ksp = (2s)²(s) = 4s³. 4s³ = 4 × 10⁻¹² → s³ = 10⁻¹² → s = 10⁻⁴ mol/L."
+        }
+      ]
+    };
+
+    const ACHIEVEMENTS_META = [
+      { id: 'first_synth', title: 'Inisiasi Reaktor', desc: 'Menyelesaikan simulasi atau misi pertama', icon: '⚛️' },
+      { id: 'kinetics_master', title: 'Arsitek Tumbukan', desc: 'Menstabilkan laju reaksi pada Sektor 1', icon: '⚡' },
+      { id: 'equilibrium_pro', title: 'Penjaga Le Chatelier', desc: 'Mencapai yield optimal pada Sektor 2', icon: '⚖️' },
+      { id: 'titration_sniper', title: 'Penembak Titik Ekivalen', desc: 'Titrasi presisi pH pada Sektor 3', icon: '🧪' },
+      { id: 'combo_5', title: 'Reaksi Berantai 5x', desc: 'Mencapai 5 kombo jawaban benar berturut-turut', icon: '🔥' },
+      { id: 'boss_slayer', title: 'Profesor Quantum', desc: 'Mengalahkan Reaktor Inti Sektor 5', icon: '👑' }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. CORE GAME STATE & PERSISTENCE MANAGER
+     * =========================================================================
+     */
+    class ChemNexusApp {
+      constructor() {
+        this.state = this.loadState();
+        this.currentView = 'hub';
+        this.simLoopId = null;
+        this.session = null;
+        this.updateHUD();
+        this.navigate('hub');
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.getElementById('formula-modal').classList.add('hidden');
+            document.getElementById('formula-modal').classList.remove('flex');
+            document.getElementById('github-modal').classList.add('hidden');
+            document.getElementById('github-modal').classList.remove('flex');
+          }
+        });
+      }
+
+      loadState() {
+        const defaultState = {
+          xp: 0,
+          highScore: 0,
+          maxCombo: 0,
+          badges: [],
+          mastery: {
+            laju: 0,
+            kesetimbangan: 0,
+            asambasa: 0,
+            termohidro: 0,
+            boss: 0
+          }
+        };
+        try {
+          const saved = localStorage.getItem('chem_nexus_xi_save');
+          if (saved) return { ...defaultState, ...JSON.parse(saved) };
+        } catch (e) {}
+        return defaultState;
+      }
+
+      saveState() {
+        try {
+          localStorage.setItem('chem_nexus_xi_save', JSON.stringify(this.state));
+        } catch (e) {}
+        this.updateHUD();
+      }
+
+      getRankInfo(xp) {
+        const ranks = [
+          { name: 'PRAKTIKAN', min: 0, next: 500 },
+          { name: 'ANALIS LAB', min: 500, next: 1300 },
+          { name: 'INSINYUR PROSES', min: 1300, next: 2500 },
+          { name: 'KEPALA PENELITI', min: 2500, next: 4200 },
+          { name: 'PROFESOR QUANTUM', min: 4200, next: 10000 }
+        ];
+        for (let i = ranks.length - 1; i >= 0; i--) {
+          if (xp >= ranks[i].min) return ranks[i];
+        }
+        return ranks[0];
+      }
+
+      addXP(amount) {
+        const oldRank = this.getRankInfo(this.state.xp).name;
+        this.state.xp += amount;
+        const newRank = this.getRankInfo(this.state.xp).name;
+        if (oldRank !== newRank) {
+          audioEngine.playLevelUp();
+          this.showToast(`PROMOSI PANGKAT: ${newRank}!`, 'purple');
+        }
+        this.saveState();
+      }
+
+      unlockBadge(id) {
+        if (!this.state.badges.includes(id)) {
+          this.state.badges.push(id);
+          const meta = ACHIEVEMENTS_META.find(b => b.id === id);
+          if (meta) {
+            audioEngine.playLevelUp();
+            this.showToast(`LENCANA TERBUKA: ${meta.icon} ${meta.title}`, 'emerald');
+          }
+          this.saveState();
+        }
+      }
+
+      updateHUD() {
+        const rank = this.getRankInfo(this.state.xp);
+        document.getElementById('hud-rank').textContent = rank.name;
+        document.getElementById('hud-xp-text').textContent = `${this.state.xp} / ${rank.next} XP`;
+        const pct = Math.min(100, Math.max(6, ((this.state.xp - rank.min) / (rank.next - rank.min)) * 100));
+        document.getElementById('hud-xp-bar').style.width = `${pct}%`;
+      }
+
+      showToast(message, tone = 'cyan') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          cyan: 'border-cyan-400/60 bg-slate-900/95 text-cyan-300',
+          emerald: 'border-emerald-400/60 bg-slate-900/95 text-emerald-300',
+          purple: 'border-purple-400/60 bg-slate-900/95 text-purple-300',
+          orange: 'border-orange-400/60 bg-slate-900/95 text-orange-300'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl font-mono text-xs font-bold backdrop-blur-md transition-all duration-300 ${colors[tone] || colors.cyan}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(20px)';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      toggleModal(id) {
+        audioEngine.playClick();
+        const modal = document.getElementById(id);
+        const isHidden = modal.classList.contains('hidden');
+        if (isHidden) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        } else {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      copyReadme() {
+        const textarea = document.getElementById('readme-template');
+        textarea.select();
+        document.execCommand('copy');
+        audioEngine.playSuccess();
+        this.showToast('README.md berhasil disalin ke clipboard!', 'emerald');
+      }
+
+      downloadSourceHTML() {
+        audioEngine.playSuccess();
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.showToast('File index.html siap diunggah ke GitHub!', 'emerald');
+      }
+
+      stopActiveSim() {
+        if (this.simLoopId) {
+          cancelAnimationFrame(this.simLoopId);
+          this.simLoopId = null;
+        }
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+        }
+      }
+
+      navigate(view, param = null) {
+        this.stopActiveSim();
+        audioEngine.playClick();
+        this.currentView = view;
+        const container = document.getElementById('app-view');
+
+        if (view === 'hub') this.renderHub(container);
+        else if (view === 'sector1') this.renderSector1(container);
+        else if (view === 'sector2') this.renderSector2(container);
+        else if (view === 'sector3') this.renderSector3(container);
+        else if (view === 'sector4') this.renderSector4(container);
+        else if (view === 'boss') this.renderBossSector(container);
+        else if (view === 'debrief') this.renderDebrief(container, param);
+      }
+
+      /**
+       * =====================================================================
+       * HUB / MISSION CONTROL VIEW
+       * =====================================================================
+       */
+      renderHub(container) {
+        const m = this.state.mastery;
+        const totalMastery = Math.round((m.laju + m.kesetimbangan + m.asambasa + m.termohidro + m.boss) / 5);
+
+        container.innerHTML = `
+          <div class="space-y-6">
+            <!-- Hero Command Banner -->
+            <section class="cyber-panel rounded-2xl p-5 sm:p-8 relative overflow-hidden">
+              <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+              <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-purple-600/15 blur-3xl pointer-events-none"></div>
+
+              <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/30 text-cyan-300 font-mono text-xs mb-3">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    SISTEM SIMULASI MOLEKULER KELAS XI AKTIF
+                  </div>
+                  <h1 class="font-display font-black text-2xl sm:text-4xl text-white tracking-tight leading-tight">
+                    REAKTOR QUANTUM <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-purple-400 to-orange-400">KIMIA XI</span>
+                  </h1>
+                  <p class="text-slate-300 text-sm sm:text-base mt-2.5 leading-relaxed">
+                    Kendalikan parameter kinetika tumbukan, geser kesetimbangan Le Chatelier, kalibrasi titrasi asam-basa secara presisi, dan stabilkan inti reaktor pada tantangan akhir.
+                  </p>
+
+                  <div class="mt-5 flex flex-wrap gap-3">
+                    <button onclick="app.navigate('sector1')" class="cyber-btn px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm tracking-wide shadow-[0_0_25px_rgba(0,245,212,0.35)]">
+                      MULAI MISI KAMPANYE →
+                    </button>
+                    <button onclick="app.navigate('boss')" class="cyber-btn px-5 py-3 rounded-xl bg-purple-600/25 border border-purple-400/50 text-purple-200 font-display font-bold text-xs sm:text-sm tracking-wide">
+                      ⚡ TANTANGAN BOSS REAKTOR
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Telemetry Summary Card -->
+                <div class="grid grid-cols-3 lg:grid-cols-1 gap-3 lg:w-64 shrink-0">
+                  <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80">
+                    <div class="text-[11px] font-mono text-slate-400">SKOR TERTINGGI</div>
+                    <div class="font-display font-bold text-lg sm:text-xl text-cyan-300 mt-0.5">${this.state.highScore.toLocaleString('id-ID')}</div>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80">
+                    <div class="text-[11px] font-mono text-slate-400">REKOR KOMBO</div>
+                    <div class="font-display font-bold text-lg sm:text-xl text-orange-400 mt-0.5">${this.state.maxCombo}x STREAK</div>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80">
+                    <div class="text-[11px] font-mono text-slate-400">PENGUASAAN MATERI</div>
+                    <div class="font-display font-bold text-lg sm:text-xl text-emerald-400 mt-0.5">${totalMastery}%</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5 SECTORS GRID -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display font-bold text-sm sm:text-base tracking-wider text-slate-200 uppercase">PILIH SEKTOR LABORATORIUM</h2>
+                <span class="text-xs font-mono text-cyan-400">5 MODUL INTERAKTIF</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Sector 1 -->
+                <div onclick="app.navigate('sector1')" class="cyber-panel rounded-2xl p-5 cursor-pointer hover:border-cyan-400/70 transition-all group flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono text-xs font-bold">SEKTOR 01</span>
+                      <span class="text-xs font-mono text-slate-400">Mastery: <strong class="text-cyan-300">${m.laju}%</strong></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white group-hover:text-cyan-300 transition-colors">Laju Reaksi & Tumbukan</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      Simulator partikel 2D & kurva Energi Aktivasi ($E_a$). Atur suhu, konsentrasi, luas permukaan, katalis, dan hitung orde reaksi.
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-cyan-300">
+                    <span>SIMULATOR + ANALISIS</span>
+                    <span>MASUK →</span>
+                  </div>
+                </div>
+
+                <!-- Sector 2 -->
+                <div onclick="app.navigate('sector2')" class="cyber-panel rounded-2xl p-5 cursor-pointer hover:border-purple-400/70 transition-all group flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 font-mono text-xs font-bold">SEKTOR 02</span>
+                      <span class="text-xs font-mono text-slate-400">Mastery: <strong class="text-purple-300">${m.kesetimbangan}%</strong></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white group-hover:text-purple-300 transition-colors">Kesetimbangan Le Chatelier</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      Reaktor reversibel Haber-Bosch dengan piston tekanan dinamis. Kendalikan pergeseran arah reaksi & hitung tetapan $K_c$ / $K_p$.
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-purple-300">
+                    <span>REAKTOR GAS + Kc/Kp</span>
+                    <span>MASUK →</span>
+                  </div>
+                </div>
+
+                <!-- Sector 3 -->
+                <div onclick="app.navigate('sector3')" class="cyber-panel rounded-2xl p-5 cursor-pointer hover:border-emerald-400/70 transition-all group flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-mono text-xs font-bold">SEKTOR 03</span>
+                      <span class="text-xs font-mono text-slate-400">Mastery: <strong class="text-emerald-300">${m.asambasa}%</strong></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white group-hover:text-emerald-300 transition-colors">Titrasi & Spektrum pH</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      Buret digital interaktif, labu Erlenmeyer indikator warna, dan grafik kurva titrasi real-time beserta soal Buffer & Hidrolisis.
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-emerald-300">
+                    <span>BURET DIGITAL + BUFFER</span>
+                    <span>MASUK →</span>
+                  </div>
+                </div>
+
+                <!-- Sector 4 -->
+                <div onclick="app.navigate('sector4')" class="cyber-panel rounded-2xl p-5 cursor-pointer hover:border-orange-400/70 transition-all group flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-300 font-mono text-xs font-bold">SEKTOR 04</span>
+                      <span class="text-xs font-mono text-slate-400">Mastery: <strong class="text-orange-300">${m.termohidro}%</strong></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white group-hover:text-orange-300 transition-colors">Termokimia & Hidrokarbon</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      Mode Overdrive cepat: Hukum Hess, Energi Ikatan ($\Delta H$), Kelarutan ($K_{sp}$), serta Tata Nama IUPAC Alkana-Alkena-Alkuna.
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-orange-300">
+                    <span>OVERDRIVE STREAK</span>
+                    <span>MASUK →</span>
+                  </div>
+                </div>
+
+                <!-- Sector 5: Boss -->
+                <div onclick="app.navigate('boss')" class="cyber-panel-purple rounded-2xl p-5 cursor-pointer hover:border-pink-400/70 transition-all group flex flex-col justify-between md:col-span-2 lg:col-span-2">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-1 rounded-lg bg-pink-500/20 text-pink-300 font-mono text-xs font-bold">SEKTOR 05 // BOSS FINALE</span>
+                      <span class="text-xs font-mono text-slate-300">Mastery: <strong class="text-pink-300">${m.boss}%</strong></span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white group-hover:text-pink-300 transition-colors">Stabilisasi Inti Reaktor Quantum XI</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                      Anomali termodinamika mengancam inti reaktor! Gunakan seluruh penguasaan Kimia Kelas XI Anda untuk meruntuhkan perisai anomali sebelum waktu habis.
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-purple-500/30 flex items-center justify-between text-xs font-mono text-pink-300">
+                    <span>PERTARUNGAN BOSS • HP & SHIELD COMBO</span>
+                    <span>LUNCURKAN PROTOKOL →</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Achievements Shelf -->
+            <section class="cyber-panel rounded-2xl p-5">
+              <h3 class="font-display font-bold text-xs sm:text-sm tracking-wider text-slate-300 uppercase mb-3">LENCANA PENCAPAIAN PENELITI (${this.state.badges.length}/${ACHIEVEMENTS_META.length})</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                ${ACHIEVEMENTS_META.map(b => {
+                  const unlocked = this.state.badges.includes(b.id);
+                  return `
+                    <div class="p-3 rounded-xl border ${unlocked ? 'bg-cyan-500/10 border-cyan-400/40 text-white' : 'bg-slate-900/50 border-slate-800 text-slate-500 opacity-60'} flex flex-col items-center text-center">
+                      <div class="text-2xl mb-1">${unlocked ? b.icon : '🔒'}</div>
+                      <div class="font-bold text-xs leading-tight">${b.title}</div>
+                      <div class="text-[10px] mt-1 leading-snug">${b.desc}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      /**
+       * =====================================================================
+       * SEKTOR 1: LAJU REAKSI & TEORI TUMBUKAN (LIVE SIMULATOR + QUIZ)
+       * =====================================================================
+       */
+      renderSector1(container) {
+        const simState = {
+          temp: 300,      // 300 - 600 K
+          conc: 1.0,      // 0.5 - 3.0 M
+          powder: false,  // false = Bongkahan, true = Serbuk
+          catalyst: false,
+          targetRate: 68, // Target rate in mol/L.s
+          phase: 'sim',   // 'sim' then 'quiz'
+          qIndex: 0,
+          score: 0,
+          combo: 0,
+          missed: []
+        };
+
+        const computeRate = () => {
+          const tempFactor = Math.pow(2, (simState.temp - 300) / 100);
+          const surfaceFactor = simState.powder ? 1.45 : 1.0;
+          const catFactor = simState.catalyst ? 1.65 : 1.0;
+          const raw = 14 * simState.conc * tempFactor * surfaceFactor * catFactor;
+          return Math.min(120, Math.round(raw));
+        };
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="app.navigate('hub')" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300 hover:text-white">← KEMBALI KE HUB</button>
+              <div class="font-display font-bold text-sm sm:text-base text-cyan-300">SEKTOR 01 // LAJU REAKSI & TEORI TUMBUKAN</div>
+              <div class="text-xs font-mono px-3 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">TAHAP 1: KALIBRASI REAKTOR</div>
+            </div>
+
+            <div id="sector1-body" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Left: Canvases -->
+              <div class="lg:col-span-7 space-y-4">
+                <div class="cyber-panel rounded-2xl p-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-xs text-cyan-300 font-bold">BILIK TUMBUKAN MOLEKULER (A + B → AB)</span>
+                    <span id="s1-collision-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-emerald-400">TUMBUKAN EFEKTIF: AKTIF</span>
+                  </div>
+                  <div class="w-full h-56 sm:h-64 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden relative">
+                    <canvas id="s1-chamber-canvas" class="w-full h-full block"></canvas>
+                  </div>
+                </div>
+
+                <div class="cyber-panel rounded-2xl p-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-xs text-purple-300 font-bold">PROFIL ENERGI AKTIVASI (Ea) REAL-TIME</span>
+                    <span id="s1-ea-label" class="font-mono text-[11px] text-amber-300">Ea = 85 kJ/mol (Tanpa Katalis)</span>
+                  </div>
+                  <div class="w-full h-40 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                    <canvas id="s1-energy-canvas" class="w-full h-full block"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Controls -->
+              <div class="lg:col-span-5 cyber-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-4">
+                  <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-400/40">
+                    <div class="text-xs font-mono text-cyan-300">MISI KALIBRASI KINETIKA:</div>
+                    <p class="text-xs text-slate-200 mt-1">
+                      Atur parameter reaktor hingga <strong>Laju Reaksi (v)</strong> berada dalam rentang target:
+                      <span class="text-emerald-400 font-mono font-bold text-sm">64 – 72 M/s</span>.
+                    </p>
+                    <div class="mt-3 flex items-center justify-between bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
+                      <span class="text-xs font-mono text-slate-400">LAJU SAAT INI:</span>
+                      <span id="s1-rate-display" class="font-display font-extrabold text-xl text-cyan-300">14 M/s</span>
+                    </div>
+                  </div>
+
+                  <!-- Temperature -->
+                  <div>
+                    <div class="flex justify-between text-xs font-mono mb-1">
+                      <span class="text-slate-300">SUHU REAKTOR (T)</span>
+                      <span id="s1-temp-val" class="text-orange-400 font-bold">300 K</span>
+                    </div>
+                    <input id="s1-temp-slider" type="range" min="300" max="550" step="10" value="300" class="w-full">
+                  </div>
+
+                  <!-- Concentration -->
+                  <div>
+                    <div class="flex justify-between text-xs font-mono mb-1">
+                      <span class="text-slate-300">KONSENTRASI PEREAKSI [M]</span>
+                      <span id="s1-conc-val" class="text-cyan-300 font-bold">1.0 M</span>
+                    </div>
+                    <input id="s1-conc-slider" type="range" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full">
+                  </div>
+
+                  <!-- Surface Area & Catalyst Toggles -->
+                  <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button id="s1-surface-btn" class="cyber-btn p-3 rounded-xl bg-slate-900 border border-slate-700 text-left">
+                      <div class="text-[10px] font-mono text-slate-400">LUAS PERMUKAAN</div>
+                      <div id="s1-surface-text" class="text-xs font-bold text-white mt-0.5">🧊 Bongkahan</div>
+                    </button>
+
+                    <button id="s1-catalyst-btn" class="cyber-btn p-3 rounded-xl bg-slate-900 border border-slate-700 text-left">
+                      <div class="text-[10px] font-mono text-slate-400">KATALIS V₂O₅</div>
+                      <div id="s1-catalyst-text" class="text-xs font-bold text-slate-400 mt-0.5">OFF (Ea Tinggi)</div>
+                    </button>
+                  </div>
+                </div>
+
+                <button id="s1-verify-btn" class="cyber-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm tracking-wide">
+                  KUNCI PARAMETER & LANJUT ANALISIS →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Setup Canvases & Physics Particles
+        const chamberCanvas = document.getElementById('s1-chamber-canvas');
+        const energyCanvas = document.getElementById('s1-energy-canvas');
+        const cCtx = chamberCanvas.getContext('2d');
+        const eCtx = energyCanvas.getContext('2d');
+
+        const resizeCanvases = () => {
+          chamberCanvas.width = chamberCanvas.parentElement.clientWidth;
+          chamberCanvas.height = chamberCanvas.parentElement.clientHeight;
+          energyCanvas.width = energyCanvas.parentElement.clientWidth;
+          energyCanvas.height = energyCanvas.parentElement.clientHeight;
+        };
+        resizeCanvases();
+
+        let molecules = [];
+        const rebuildMolecules = () => {
+          const count = Math.round(simState.conc * 22);
+          molecules = [];
+          for (let i = 0; i < count; i++) {
+            molecules.push({
+              x: Math.random() * (chamberCanvas.width - 20) + 10,
+              y: Math.random() * (chamberCanvas.height - 20) + 10,
+              vx: (Math.random() - 0.5) * 3,
+              vy: (Math.random() - 0.5) * 3,
+              type: i % 2 === 0 ? 'A' : 'B',
+              flash: 0
+            });
+          }
+        };
+        rebuildMolecules();
+
+        const updateUI = () => {
+          const rate = computeRate();
+          const rateEl = document.getElementById('s1-rate-display');
+          rateEl.textContent = `${rate} M/s`;
+          if (rate >= 64 && rate <= 72) {
+            rateEl.className = 'font-display font-extrabold text-xl text-emerald-400 neon-text-cyan';
+          } else {
+            rateEl.className = 'font-display font-extrabold text-xl text-cyan-300';
+          }
+          document.getElementById('s1-temp-val').textContent = `${simState.temp} K`;
+          document.getElementById('s1-conc-val').textContent = `${simState.conc.toFixed(1)} M`;
+          document.getElementById('s1-surface-text').textContent = simState.powder ? '✨ Serbuk Halus' : '🧊 Bongkahan';
+          document.getElementById('s1-catalyst-text').textContent = simState.catalyst ? '⚡ AKTIF (Ea Turun)' : 'OFF (Ea Tinggi)';
+          document.getElementById('s1-catalyst-text').className = simState.catalyst ? 'text-xs font-bold text-amber-300 mt-0.5' : 'text-xs font-bold text-slate-400 mt-0.5';
+          document.getElementById('s1-ea-label').textContent = simState.catalyst ? 'Ea = 42 kJ/mol (Dengan Katalis)' : 'Ea = 85 kJ/mol (Tanpa Katalis)';
+        };
+        updateUI();
+
+        // Event Listeners
+        document.getElementById('s1-temp-slider').addEventListener('input', (e) => {
+          simState.temp = Number(e.target.value);
+          updateUI();
+        });
+        document.getElementById('s1-conc-slider').addEventListener('input', (e) => {
+          simState.conc = Number(e.target.value);
+          rebuildMolecules();
+          updateUI();
+        });
+        document.getElementById('s1-surface-btn').addEventListener('click', () => {
+          audioEngine.playClick();
+          simState.powder = !simState.powder;
+          updateUI();
+        });
+        document.getElementById('s1-catalyst-btn').addEventListener('click', () => {
+          audioEngine.playClick();
+          simState.catalyst = !simState.catalyst;
+          updateUI();
+        });
+
+        document.getElementById('s1-verify-btn').addEventListener('click', () => {
+          const rate = computeRate();
+          if (rate >= 64 && rate <= 72) {
+            audioEngine.playSuccess();
+            this.unlockBadge('first_synth');
+            this.unlockBadge('kinetics_master');
+            this.addXP(120);
+            this.showToast('KALIBRASI SUKSES! +120 XP. Masuk ke Uji Analisis Orde Reaksi.', 'emerald');
+            this.stopActiveSim();
+            this.startSectorQuiz('laju', 'SEKTOR 01 // ANALISIS LAJU & ORDE REAKSI', 'sector2');
+          } else {
+            audioEngine.playError();
+            this.showToast(`Laju saat ini ${rate} M/s! Sesuaikan agar berada di 64 – 72 M/s.`, 'orange');
+          }
+        });
+
+        // Animation Loop for Chamber + Energy Profile
+        const renderLoop = () => {
+          if (this.currentView !== 'sector1') return;
+          const speedScale = (simState.temp / 300) * 1.4;
+          const r = simState.powder ? 4.5 : 7.5;
+
+          cCtx.clearRect(0, 0, chamberCanvas.width, chamberCanvas.height);
+
+          // Update & draw molecules
+          for (let i = 0; i < molecules.length; i++) {
+            const m = molecules[i];
+            m.x += m.vx * speedScale;
+            m.y += m.vy * speedScale;
+
+            if (m.x < r || m.x > chamberCanvas.width - r) m.vx *= -1;
+            if (m.y < r || m.y > chamberCanvas.height - r) m.vy *= -1;
+
+            // Check collisions
+            for (let j = i + 1; j < molecules.length; j++) {
+              const m2 = molecules[j];
+              const dist = Math.hypot(m.x - m2.x, m.y - m2.y);
+              if (dist < r * 2.1) {
+                const tempVx = m.vx; m.vx = m2.vx; m2.vx = tempVx;
+                const tempVy = m.vy; m.vy = m2.vy; m2.vy = tempVy;
+                if (m.type !== m2.type && (simState.temp >= 360 || simState.catalyst)) {
+                  m.flash = 10;
+                  m2.flash = 10;
+                }
+              }
+            }
+
+            if (m.flash > 0) {
+              cCtx.beginPath();
+              cCtx.strokeStyle = 'rgba(0, 230, 118, 0.85)';
+              cCtx.lineWidth = 2;
+              cCtx.arc(m.x, m.y, r + 5, 0, Math.PI * 2);
+              cCtx.stroke();
+              m.flash--;
+            }
+
+            cCtx.beginPath();
+            cCtx.fillStyle = m.type === 'A' ? '#00f5d4' : '#ff5400';
+            cCtx.arc(m.x, m.y, r, 0, Math.PI * 2);
+            cCtx.fill();
+          }
+
+          // Draw Activation Energy Graph
+          const w = energyCanvas.width;
+          const h = energyCanvas.height;
+          eCtx.clearRect(0, 0, w, h);
+
+          // Axes
+          eCtx.strokeStyle = '#334155';
+          eCtx.lineWidth = 1.5;
+          eCtx.beginPath();
+          eCtx.moveTo(35, 15);
+          eCtx.lineTo(35, h - 22);
+          eCtx.lineTo(w - 15, h - 22);
+          eCtx.stroke();
+
+          // Uncatalyzed dashed curve
+          eCtx.save();
+          eCtx.setLineDash([5, 5]);
+          eCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          eCtx.lineWidth = 2;
+          eCtx.beginPath();
+          eCtx.moveTo(45, h - 55);
+          eCtx.bezierCurveTo(w * 0.35, 12, w * 0.55, 12, w - 30, h - 32);
+          eCtx.stroke();
+          eCtx.restore();
+
+          // Active curve (lowers when catalyst is ON)
+          const peakY = simState.catalyst ? h * 0.45 : 14;
+          eCtx.strokeStyle = simState.catalyst ? '#fbbf24' : '#9b5de5';
+          eCtx.lineWidth = 3;
+          eCtx.beginPath();
+          eCtx.moveTo(45, h - 55);
+          eCtx.bezierCurveTo(w * 0.35, peakY, w * 0.55, peakY, w - 30, h - 32);
+          eCtx.stroke();
+
+          // Labels
+          eCtx.fillStyle = '#94a3b8';
+          eCtx.font = '10px JetBrains Mono';
+          eCtx.fillText('Reaktan', 48, h - 62);
+          eCtx.fillText('Produk', w - 72, h - 38);
+          eCtx.fillStyle = simState.catalyst ? '#fbbf24' : '#c084fc';
+          eCtx.fillText('Puncak Ea', w * 0.43, peakY + 14);
+
+          this.simLoopId = requestAnimationFrame(renderLoop);
+        };
+        renderLoop();
+      }
+
+      /**
+       * =====================================================================
+       * SEKTOR 2: KESETIMBANGAN LE CHATELIER (HABER-BOSCH REACTOR)
+       * =====================================================================
+       */
+      renderSector2(container) {
+        let nh3Yield = 28; // Target: 72% - 82%
+        let pistonRatio = 0.78; // smaller = higher pressure
+        let tempK = 720;
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="app.navigate('hub')" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300 hover:text-white">← KEMBALI KE HUB</button>
+              <div class="font-display font-bold text-sm sm:text-base text-purple-300">SEKTOR 02 // KESETIMBANGAN LE CHATELIER</div>
+              <div class="text-xs font-mono px-3 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-400/30">REAKTOR HABER-BOSCH</div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-7 cyber-panel rounded-2xl p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="font-mono text-xs font-bold text-cyan-300">N₂(g) + 3H₂(g) ⇌ 2NH₃(g)   ΔH = -92 kJ (EKSOTERM)</span>
+                    <span id="s2-status-tag" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">KESETIMBANGAN DINAMIS</span>
+                  </div>
+                  <div class="w-full h-64 sm:h-72 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                    <canvas id="s2-reactor-canvas" class="w-full h-full block"></canvas>
+                  </div>
+                </div>
+
+                <!-- Yield Bar -->
+                <div class="mt-4 p-3.5 rounded-xl bg-slate-900/90 border border-slate-700">
+                  <div class="flex justify-between text-xs font-mono mb-1.5">
+                    <span class="text-slate-300">RENDEMEN PRODUK AMONIA (NH₃)</span>
+                    <span id="s2-yield-text" class="text-purple-300 font-bold">28% (Target: 72% – 82%)</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden relative">
+                    <!-- Target Zone Highlight -->
+                    <div class="absolute top-0 bottom-0 bg-emerald-500/30 border-x border-emerald-400" style="left: 72%; width: 10%;"></div>
+                    <div id="s2-yield-bar" class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all duration-500" style="width: 28%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="lg:col-span-5 cyber-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <div class="p-3.5 rounded-xl bg-purple-500/10 border border-purple-400/30">
+                    <div class="text-xs font-mono text-purple-300 font-bold">ASAS LE CHATELIER:</div>
+                    <p class="text-xs text-slate-300 mt-1">
+                      Berikan aksi gangguan pada sistem agar kesetimbangan bergeser ke arah produk <strong>NH₃</strong> hingga mencapai zona hijau (<strong>72% – 82%</strong>).
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-2.5">
+                    <button id="s2-act-add-n2" class="cyber-btn p-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-left flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-bold text-cyan-300">+ Suntikkan Gas N₂ & H₂</div>
+                        <div class="text-[11px] text-slate-400">Memperbesar konsentrasi reaktan kiri</div>
+                      </div>
+                      <span class="font-mono text-xs text-emerald-400">+16% NH₃</span>
+                    </button>
+
+                    <button id="s2-act-cool" class="cyber-btn p-3 rounded-xl bg-slate-900 border border-blue-500/30 hover:border-blue-400 text-left flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-bold text-blue-300">❄️ Turunkan Suhu Reaktor</div>
+                        <div class="text-[11px] text-slate-400">Geser ke arah eksoterm (ΔH = -92 kJ)</div>
+                      </div>
+                      <span class="font-mono text-xs text-emerald-400">+18% NH₃</span>
+                    </button>
+
+                    <button id="s2-act-press" class="cyber-btn p-3 rounded-xl bg-slate-900 border border-purple-500/30 hover:border-purple-400 text-left flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-bold text-purple-300">⬇️ Tekan Piston (Perbesar Tekanan)</div>
+                        <div class="text-[11px] text-slate-400">Geser ke jumlah mol gas terkecil (4 mol → 2 mol)</div>
+                      </div>
+                      <span class="font-mono text-xs text-emerald-400">+17% NH₃</span>
+                    </button>
+
+                    <button id="s2-act-heat" class="cyber-btn p-3 rounded-xl bg-slate-900 border border-orange-500/30 hover:border-orange-400 text-left flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-bold text-orange-300">🔥 Naikkan Suhu Ekstrem</div>
+                        <div class="text-[11px] text-slate-400">Geser balik ke arah endoterm (reaktan)</div>
+                      </div>
+                      <span class="font-mono text-xs text-rose-400">-20% NH₃</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button id="s2-verify-btn" class="cyber-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm tracking-wide">
+                  KUNCI KESETIMBANGAN & UJI Kc/Kp →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const canvas = document.getElementById('s2-reactor-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+
+        const gasParticles = Array.from({ length: 42 }, (_, i) => ({
+          x: Math.random() * (canvas.width - 40) + 20,
+          y: Math.random() * (canvas.height - 60) + 45,
+          vx: (Math.random() - 0.5) * 2.5,
+          vy: (Math.random() - 0.5) * 2.5,
+          idx: i
+        }));
+
+        const updateYieldUI = () => {
+          nh3Yield = Math.max(10, Math.min(96, nh3Yield));
+          document.getElementById('s2-yield-text').textContent = `${nh3Yield}% (Target: 72% – 82%)`;
+          document.getElementById('s2-yield-bar').style.width = `${nh3Yield}%`;
+        };
+
+        document.getElementById('s2-act-add-n2').onclick = () => {
+          audioEngine.playDrop();
+          nh3Yield += 16;
+          updateYieldUI();
+        };
+        document.getElementById('s2-act-cool').onclick = () => {
+          audioEngine.playDrop();
+          tempK = Math.max(400, tempK - 90);
+          nh3Yield += 18;
+          updateYieldUI();
+        };
+        document.getElementById('s2-act-press').onclick = () => {
+          audioEngine.playDrop();
+          pistonRatio = Math.max(0.48, pistonRatio - 0.12);
+          nh3Yield += 17;
+          updateYieldUI();
+        };
+        document.getElementById('s2-act-heat').onclick = () => {
+          audioEngine.playError();
+          tempK += 120;
+          pistonRatio = Math.min(0.85, pistonRatio + 0.1);
+          nh3Yield -= 20;
+          updateYieldUI();
+        };
+
+        document.getElementById('s2-verify-btn').onclick = () => {
+          if (nh3Yield >= 72 && nh3Yield <= 82) {
+            audioEngine.playSuccess();
+            this.unlockBadge('first_synth');
+            this.unlockBadge('equilibrium_pro');
+            this.addXP(130);
+            this.showToast('KESETIMBANGAN OPTIMAL! +130 XP. Lanjut ke Perhitungan Kc/Kp.', 'emerald');
+            this.stopActiveSim();
+            this.startSectorQuiz('kesetimbangan', 'SEKTOR 02 // ANALISIS KESETIMBANGAN Kc & Kp', 'sector3');
+          } else {
+            audioEngine.playError();
+            this.showToast(`Yield NH₃ saat ini ${nh3Yield}%. Atur agar berada di zona hijau (72% – 82%)!`, 'orange');
+          }
+        };
+
+        const renderReactor = () => {
+          if (this.currentView !== 'sector2') return;
+          const w = canvas.width;
+          const h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const ceilingY = h * (1 - pistonRatio);
+
+          // Draw Metallic Piston Head
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(10, 0, w - 20, ceilingY);
+          ctx.fillStyle = '#00f5d4';
+          ctx.fillRect(10, ceilingY - 4, w - 20, 4);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '11px JetBrains Mono';
+          ctx.fillText(`PISTON TEKANAN // SUHU: ${tempK} K`, 20, Math.max(16, ceilingY - 10));
+
+          const nh3Cutoff = Math.round((nh3Yield / 100) * gasParticles.length);
+          const speed = tempK / 450;
+
+          gasParticles.forEach((p, idx) => {
+            p.x += p.vx * speed;
+            p.y += p.vy * speed;
+
+            if (p.x < 18 || p.x > w - 18) p.vx *= -1;
+            if (p.y < ceilingY + 10) { p.y = ceilingY + 10; p.vy = Math.abs(p.vy); }
+            if (p.y > h - 14) { p.y = h - 14; p.vy = -Math.abs(p.vy); }
+
+            const isProduct = idx < nh3Cutoff;
+            ctx.beginPath();
+            ctx.fillStyle = isProduct ? '#9b5de5' : '#00f5d4';
+            ctx.arc(p.x, p.y, isProduct ? 6.5 : 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Legend
+          ctx.fillStyle = '#00f5d4';
+          ctx.fillText('● Reaktan (N₂ / H₂)', 20, h - 12);
+          ctx.fillStyle = '#9b5de5';
+          ctx.fillText('● Produk (NH₃)', 165, h - 12);
+
+          this.simLoopId = requestAnimationFrame(renderReactor);
+        };
+        renderReactor();
+      }
+
+      /**
+       * =====================================================================
+       * SEKTOR 3: TITRASI & SPEKTRUM pH (INTERACTIVE BURETTE + CURVE)
+       * =====================================================================
+       */
+      renderSector3(container) {
+        // Titration of 25 mL HCl 0.1 M with NaOH 0.1 M -> Equivalence point at 25.0 mL (pH = 7.0)
+        // Target: pH between 8.2 and 9.2 (Fenolftalein faint pink endpoint!)
+        let volNaOH = 0.0;
+        const historyPoints = [{ v: 0, ph: 1.0 }];
+
+        const calcPH = (v) => {
+          const molH = 25 * 0.1; // 2.5 mmol
+          const molOH = v * 0.1;
+          const totalV = 25 + v;
+          if (Math.abs(molH - molOH) < 0.001) return 7.0;
+          if (molH > molOH) {
+            const hConc = (molH - molOH) / totalV;
+            return Math.max(1.0, -Math.log10(hConc));
+          } else {
+            const ohConc = (molOH - molH) / totalV;
+            const poh = -Math.log10(ohConc);
+            return Math.min(13.0, 14 - poh);
+          }
+        };
+
+        const getFlaskColor = (ph) => {
+          // Phenolphthalein indicator: colorless < 8.2, faint pink 8.2-9.5, magenta > 9.5
+          if (ph < 8.0) return 'rgba(186, 230, 253, 0.25)';
+          if (ph <= 9.4) return 'rgba(244, 114, 182, 0.55)';
+          return 'rgba(219, 39, 119, 0.88)';
+        };
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="app.navigate('hub')" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300 hover:text-white">← KEMBALI KE HUB</button>
+              <div class="font-display font-bold text-sm sm:text-base text-emerald-300">SEKTOR 03 // TITRASI ASAM-BASA & pH</div>
+              <div class="text-xs font-mono px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">INDIKATOR: FENOLFTALEIN</div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Burette & Flask Apparatus -->
+              <div class="lg:col-span-5 cyber-panel rounded-2xl p-5 flex flex-col items-center justify-between">
+                <div class="w-full flex justify-between text-xs font-mono text-slate-400 mb-2">
+                  <span>TITRAN: NaOH 0,1 M</span>
+                  <span>ANALIT: 25 mL HCl 0,1 M</span>
+                </div>
+
+                <!-- Interactive Glassware SVG -->
+                <div class="relative my-2 flex flex-col items-center">
+                  <svg class="w-44 h-64" viewBox="0 0 180 260">
+                    <!-- Burette Tube -->
+                    <rect x="78" y="10" width="24" height="115" rx="4" fill="rgba(15,23,42,0.8)" stroke="#00f5d4" stroke-width="2"/>
+                    <!-- Burette Liquid -->
+                    <rect id="s3-burette-liq" x="80" y="14" width="20" height="108" fill="rgba(0, 245, 212, 0.35)"/>
+                    <!-- Stopcock -->
+                    <rect x="70" y="128" width="40" height="8" rx="3" fill="#9b5de5"/>
+                    <!-- Drop animation -->
+                    <circle id="s3-drop" cx="90" cy="148" r="4" fill="#00f5d4" opacity="0"/>
+                    <!-- Erlenmeyer Flask -->
+                    <path d="M72 155 L108 155 L142 238 Q145 246 135 246 L45 246 Q35 246 38 238 Z" fill="rgba(15,23,42,0.85)" stroke="#94a3b8" stroke-width="2.5"/>
+                    <!-- Flask Solution -->
+                    <path id="s3-flask-liq" d="M55 202 L125 202 L139 238 Q141 243 134 243 L46 243 Q39 243 41 238 Z" fill="rgba(186, 230, 253, 0.25)"/>
+                  </svg>
+                </div>
+
+                <!-- Digital pH Meter -->
+                <div class="w-full grid grid-cols-2 gap-3 bg-slate-950/90 p-3 rounded-xl border border-slate-800">
+                  <div>
+                    <div class="text-[10px] font-mono text-slate-400">VOLUME NaOH</div>
+                    <div id="s3-vol-display" class="font-display font-bold text-lg text-cyan-300">0.0 mL</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-mono text-slate-400">pH LARUTAN</div>
+                    <div id="s3-ph-display" class="font-display font-bold text-lg text-emerald-400">1.00</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Titration Curve & Dosing Controls -->
+              <div class="lg:col-span-7 cyber-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-400/35 mb-3">
+                    <div class="text-xs font-mono text-emerald-300 font-bold">TARGET TITRASI PRESISI:</div>
+                    <p class="text-xs text-slate-200 mt-1">
+                      Teteskan NaOH 0,1 M hingga indikator Fenolftalein berubah menjadi <strong>merah muda seulas</strong> pada rentang <span class="text-pink-300 font-mono font-bold">pH 8,20 – 9,40</span> (jangan sampai kelewatan menjadi merah pekat!).
+                    </p>
+                  </div>
+
+                  <div class="w-full h-44 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                    <canvas id="s3-curve-canvas" class="w-full h-full block"></canvas>
+                  </div>
+                </div>
+
+                <!-- Dosing Buttons -->
+                <div class="grid grid-cols-3 gap-2.5">
+                  <button id="s3-add-5" class="cyber-btn py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold">
+                    +5.0 mL (Cepat)
+                  </button>
+                  <button id="s3-add-1" class="cyber-btn py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold">
+                    +1.0 mL (Sedang)
+                  </button>
+                  <button id="s3-add-01" class="cyber-btn py-2.5 px-3 rounded-xl bg-slate-900 border border-pink-500/40 text-pink-300 font-mono text-xs font-bold">
+                    +0.1 mL (Tetes)
+                  </button>
+                </div>
+
+                <div class="flex gap-3">
+                  <button id="s3-reset-btn" class="cyber-btn px-4 py-3 rounded-xl bg-slate-800 text-slate-300 font-mono text-xs font-bold">
+                    ULANGI
+                  </button>
+                  <button id="s3-verify-btn" class="cyber-btn flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm tracking-wide">
+                    HENTIKAN TITRASI & LANJUT UJI BUFFER →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const curveCanvas = document.getElementById('s3-curve-canvas');
+        const ctx = curveCanvas.getContext('2d');
+        curveCanvas.width = curveCanvas.parentElement.clientWidth;
+        curveCanvas.height = curveCanvas.parentElement.clientHeight;
+
+        const drawCurve = () => {
+          const w = curveCanvas.width;
+          const h = curveCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          // Grid lines
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1;
+          for (let p = 2; p <= 12; p += 2) {
+            const y = h - 20 - ((p / 14) * (h - 35));
+            ctx.beginPath();
+            ctx.moveTo(32, y);
+            ctx.lineTo(w - 12, y);
+            ctx.stroke();
+          }
+
+          // Axes
+          ctx.strokeStyle = '#475569';
+          ctx.beginPath();
+          ctx.moveTo(32, 12);
+          ctx.lineTo(32, h - 20);
+          ctx.lineTo(w - 12, h - 20);
+          ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '10px JetBrains Mono';
+          ctx.fillText('pH 14', 2, 16);
+          ctx.fillText('pH 7', 6, h / 2);
+          ctx.fillText('0 mL', 32, h - 6);
+          ctx.fillText('25 mL', w * 0.52, h - 6);
+          ctx.fillText('40 mL', w - 42, h - 6);
+
+          // Plot curve
+          ctx.strokeStyle = '#00f5d4';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          historyPoints.forEach((pt, i) => {
+            const x = 32 + (pt.v / 40) * (w - 48);
+            const y = h - 20 - (pt.ph / 14) * (h - 35);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          // Current dot
+          const last = historyPoints[historyPoints.length - 1];
+          const lx = 32 + (last.v / 40) * (w - 48);
+          const ly = h - 20 - (last.ph / 14) * (h - 35);
+          ctx.beginPath();
+          ctx.fillStyle = '#f472b6';
+          ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        };
+
+        const addTitrant = (dv) => {
+          if (volNaOH >= 40) return;
+          audioEngine.playDrop();
+          volNaOH = Math.round((volNaOH + dv) * 10) / 10;
+          const ph = calcPH(volNaOH);
+          historyPoints.push({ v: volNaOH, ph });
+
+          document.getElementById('s3-vol-display').textContent = `${volNaOH.toFixed(1)} mL`;
+          document.getElementById('s3-ph-display').textContent = ph.toFixed(2);
+          document.getElementById('s3-flask-liq').setAttribute('fill', getFlaskColor(ph));
+
+          // Update burette level
+          const remainingRatio = Math.max(0.05, 1 - volNaOH / 45);
+          const liqH = 108 * remainingRatio;
+          document.getElementById('s3-burette-liq').setAttribute('y', 14 + (108 - liqH));
+          document.getElementById('s3-burette-liq').setAttribute('height', liqH);
+
+          // Drop flash
+          const drop = document.getElementById('s3-drop');
+          drop.setAttribute('opacity', '1');
+          setTimeout(() => drop.setAttribute('opacity', '0'), 180);
+
+          drawCurve();
+        };
+
+        drawCurve();
+
+        document.getElementById('s3-add-5').onclick = () => addTitrant(5.0);
+        document.getElementById('s3-add-1').onclick = () => addTitrant(1.0);
+        document.getElementById('s3-add-01').onclick = () => addTitrant(0.1);
+        document.getElementById('s3-reset-btn').onclick = () => {
+          audioEngine.playClick();
+          volNaOH = 0;
+          historyPoints.length = 0;
+          historyPoints.push({ v: 0, ph: 1.0 });
+          document.getElementById('s3-vol-display').textContent = '0.0 mL';
+          document.getElementById('s3-ph-display').textContent = '1.00';
+          document.getElementById('s3-flask-liq').setAttribute('fill', getFlaskColor(1.0));
+          drawCurve();
+        };
+
+        document.getElementById('s3-verify-btn').onclick = () => {
+          const ph = calcPH(volNaOH);
+          if (ph >= 8.2 && ph <= 9.4) {
+            audioEngine.playSuccess();
+            this.unlockBadge('first_synth');
+            this.unlockBadge('titration_sniper');
+            this.addXP(140);
+            this.showToast(`TITRASI SEMPURNA (pH ${ph.toFixed(2)})! +140 XP.`, 'emerald');
+            this.startSectorQuiz('asambasa', 'SEKTOR 03 // ANALISIS BUFFER & HIDROLISIS', 'sector4');
+          } else if (ph > 9.4) {
+            audioEngine.playError();
+            this.showToast(`Over-titrasi! pH mencapai ${ph.toFixed(2)} (terlalu basa). Klik ULANGI!`, 'orange');
+          } else {
+            audioEngine.playError();
+            this.showToast(`Belum mencapai titik akhir (pH ${ph.toFixed(2)}). Tambahkan NaOH lagi!`, 'orange');
+          }
+        };
+      }
+
+      /**
+       * =====================================================================
+       * SEKTOR 4: TERMOKIMIA & HIDROKARBON OVERDRIVE
+       * =====================================================================
+       */
+      renderSector4(container) {
+        this.startSectorQuiz('termohidro', 'SEKTOR 04 // TERMOKIMIA, Ksp & HIDROKARBON OVERDRIVE', 'boss');
+      }
+
+      /**
+       * =====================================================================
+       * SHARED ANALYTICAL QUIZ ENGINE (WITH COMBO & STEP-BY-STEP EXPLANATIONS)
+       * =====================================================================
+       */
+      startSectorQuiz(topicKey, title, nextView) {
+        const questions = [...QUESTION_BANK[topicKey]];
+        let idx = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let correctCount = 0;
+        const reviewLog = [];
+
+        const renderQuestion = () => {
+          const item = questions[idx];
+          const container = document.getElementById('app-view');
+
+          container.innerHTML = `
+            <div class="max-w-3xl mx-auto w-full space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <button onclick="app.navigate('hub')" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300">← HUB</button>
+                <div class="font-display font-bold text-xs sm:text-sm text-cyan-300 text-center">${title}</div>
+                <div class="font-mono text-xs px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300">
+                  SOAL ${idx + 1}/${questions.length}
+                </div>
+              </div>
+
+              <!-- Telemetry Bar -->
+              <div class="cyber-panel rounded-2xl p-4 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                  <div>
+                    <div class="text-[10px] font-mono text-slate-400">SKOR SESI</div>
+                    <div class="font-display font-bold text-lg text-cyan-300">${score}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-mono text-slate-400">KOMBO</div>
+                    <div class="font-display font-bold text-lg text-orange-400">${combo}x</div>
+                  </div>
+                </div>
+                <button onclick="app.toggleModal('formula-modal')" class="px-3 py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-300 font-mono text-xs font-bold">
+                  📖 BUKA RUMUS
+                </button>
+              </div>
+
+              <!-- Question Card -->
+              <div id="quiz-card" class="cyber-panel rounded-2xl p-5 sm:p-7 space-y-5">
+                <p class="text-sm sm:text-base font-medium text-white leading-relaxed">${item.q}</p>
+
+                <div class="grid grid-cols-1 gap-3" id="quiz-options">
+                  ${item.options.map((opt, optIdx) => `
+                    <button data-idx="${optIdx}" class="quiz-opt-btn cyber-btn p-4 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-cyan-400 text-left flex items-center gap-3">
+                      <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center font-mono text-xs font-bold text-cyan-300 shrink-0">
+                        ${String.fromCharCode(65 + optIdx)}
+                      </span>
+                      <span class="text-xs sm:text-sm text-slate-200">${opt}</span>
+                    </button>
+                  `).join('')}
+                </div>
+
+                <!-- Explanation Box (Hidden until answered) -->
+                <div id="quiz-feedback" class="hidden p-4 rounded-xl border text-xs sm:text-sm space-y-2">
+                  <div id="quiz-feedback-title" class="font-display font-bold"></div>
+                  <p id="quiz-feedback-exp" class="text-slate-300 leading-relaxed"></p>
+                  <div class="pt-2 flex justify-end">
+                    <button id="quiz-next-btn" class="cyber-btn px-5 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-display font-extrabold text-xs">
+                      ${idx + 1 < questions.length ? 'SOAL BERIKUTNYA →' : 'LIHAT HASIL DEBRIEFING →'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const chosen = Number(btn.getAttribute('data-idx'));
+              const isCorrect = chosen === item.answer;
+
+              // Disable all buttons
+              document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                b.disabled = true;
+                if (bIdx === item.answer) {
+                  b.classList.remove('border-slate-700');
+                  b.classList.add('border-emerald-400', 'bg-emerald-500/15');
+                } else if (bIdx === chosen && !isCorrect) {
+                  b.classList.remove('border-slate-700');
+                  b.classList.add('border-rose-500', 'bg-rose-500/15');
+                }
+              });
+
+              const fbBox = document.getElementById('quiz-feedback');
+              const fbTitle = document.getElementById('quiz-feedback-title');
+              const fbExp = document.getElementById('quiz-feedback-exp');
+              fbBox.classList.remove('hidden');
+
+              if (isCorrect) {
+                audioEngine.playSuccess();
+                combo++;
+                maxCombo = Math.max(maxCombo, combo);
+                correctCount++;
+                const pts = 150 + (combo * 30);
+                score += pts;
+                this.addXP(65);
+                if (combo >= 5 || this.state.maxCombo >= 5) this.unlockBadge('combo_5');
+
+                fbBox.classList.add('border-emerald-500/40', 'bg-emerald-500/10');
+                fbTitle.className = 'font-display font-bold text-emerald-300';
+                fbTitle.textContent = `✓ ANALISIS AKURAT! (+${pts} Poin | Kombo ${combo}x)`;
+              } else {
+                audioEngine.playError();
+                combo = 0;
+                document.getElementById('quiz-card').classList.add('animate-shake');
+                fbBox.classList.add('border-rose-500/40', 'bg-rose-500/10');
+                fbTitle.className = 'font-display font-bold text-rose-300';
+                fbTitle.textContent = `✕ ANOMALI PERHITUNGAN`;
+              }
+
+              fbExp.textContent = `Pembahasan: ${item.exp}`;
+              reviewLog.push({
+                q: item.q,
+                userAns: item.options[chosen],
+                correctAns: item.options[item.answer],
+                isCorrect,
+                exp: item.exp
+              });
+
+              document.getElementById('quiz-next-btn').onclick = () => {
+                audioEngine.playClick();
+                idx++;
+                if (idx < questions.length) {
+                  renderQuestion();
+                } else {
+                  // Save mastery & high scores
+                  const masteryPct = Math.round((correctCount / questions.length) * 100);
+                  this.state.mastery[topicKey] = Math.max(this.state.mastery[topicKey], masteryPct);
+                  this.state.highScore = Math.max(this.state.highScore, score);
+                  this.state.maxCombo = Math.max(this.state.maxCombo, maxCombo);
+                  this.saveState();
+
+                  this.navigate('debrief', {
+                    title,
+                    score,
+                    maxCombo,
+                    accuracy: masteryPct,
+                    reviewLog,
+                    nextView
+                  });
+                }
+              };
+            });
+          });
+        };
+
+        renderQuestion();
+      }
+
+      /**
+       * =====================================================================
+       * SEKTOR 5: BOSS REAKTOR QUANTUM XI (HP BAR + TIMER + ALL TOPICS)
+       * =====================================================================
+       */
+      renderBossSector(container) {
+        const allQuestions = [
+          ...QUESTION_BANK.laju,
+          ...QUESTION_BANK.kesetimbangan,
+          ...QUESTION_BANK.asambasa,
+          ...QUESTION_BANK.termohidro
+        ].sort(() => Math.random() - 0.5).slice(0, 6);
+
+        let bossHP = 100;
+        let playerHP = 100;
+        let idx = 0;
+        let score = 0;
+        let combo = 0;
+        let timeLeft = 120;
+        const reviewLog = [];
+
+        this.timerInterval = setInterval(() => {
+          timeLeft--;
+          const timerEl = document.getElementById('boss-timer');
+          if (timerEl) timerEl.textContent = `${timeLeft}s`;
+          if (timeLeft <= 0) {
+            this.stopActiveSim();
+            this.navigate('debrief', {
+              title: 'BOSS REAKTOR QUANTUM XI (WAKTU HABIS)',
+              score,
+              maxCombo: combo,
+              accuracy: Math.round(((100 - bossHP) / 100) * 100),
+              reviewLog,
+              nextView: 'hub'
+            });
+          }
+        }, 1000);
+
+        const renderBossTurn = () => {
+          if (bossHP <= 0 || playerHP <= 0 || idx >= allQuestions.length) {
+            this.stopActiveSim();
+            const victory = bossHP <= 0 && playerHP > 0;
+            if (victory) {
+              this.unlockBadge('boss_slayer');
+              this.addXP(300);
+              this.state.mastery.boss = 100;
+              this.state.highScore = Math.max(this.state.highScore, score + timeLeft * 10);
+              this.saveState();
+            }
+            this.navigate('debrief', {
+              title: victory ? 'REAKTOR QUANTUM STABIL (KEMENANGAN BOSS!)' : 'INTI REAKTOR OVERLOAD',
+              score: score + (victory ? timeLeft * 10 : 0),
+              maxCombo: combo,
+              accuracy: Math.round(((100 - Math.max(0, bossHP)) / 100) * 100),
+              reviewLog,
+              nextView: 'hub'
+            });
+            return;
+          }
+
+          const item = allQuestions[idx];
+          container.innerHTML = `
+            <div class="max-w-3xl mx-auto w-full space-y-4">
+              <!-- Boss Battle HUD -->
+              <div class="cyber-panel-purple rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-display font-black text-xs sm:text-sm text-pink-300 tracking-wider">⚠️ ANOMALI INTI QUANTUM // BOSS</span>
+                  <span id="boss-timer" class="font-mono font-bold text-sm px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300">${timeLeft}s</span>
+                </div>
+
+                <!-- Boss HP -->
+                <div>
+                  <div class="flex justify-between text-[11px] font-mono mb-1">
+                    <span class="text-pink-300">KETIDAKSTABILAN REAKTOR (BOSS HP)</span>
+                    <span class="text-white font-bold">${Math.max(0, bossHP)}%</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-pink-500/30">
+                    <div class="h-full bg-gradient-to-r from-rose-500 to-purple-500 transition-all duration-300" style="width: ${Math.max(0, bossHP)}%"></div>
+                  </div>
+                </div>
+
+                <!-- Player Shield HP -->
+                <div>
+                  <div class="flex justify-between text-[11px] font-mono mb-1">
+                    <span class="text-cyan-300">INTEGRITAS PERISAI PENELITI</span>
+                    <span class="text-white font-bold">${Math.max(0, playerHP)}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/30">
+                    <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: ${Math.max(0, playerHP)}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Question -->
+              <div class="cyber-panel rounded-2xl p-5 sm:p-6 space-y-4">
+                <p class="text-sm sm:text-base font-medium text-white leading-relaxed">${item.q}</p>
+                <div class="grid grid-cols-1 gap-2.5">
+                  ${item.options.map((opt, oIdx) => `
+                    <button data-idx="${oIdx}" class="boss-opt-btn cyber-btn p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-pink-400 text-left flex items-center gap-3">
+                      <span class="w-7 h-7 rounded-lg bg-slate-800 font-mono text-xs font-bold text-pink-300 flex items-center justify-center shrink-0">
+                        ${String.fromCharCode(65 + oIdx)}
+                      </span>
+                      <span class="text-xs sm:text-sm text-slate-200">${opt}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.querySelectorAll('.boss-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const chosen = Number(btn.getAttribute('data-idx'));
+              const isCorrect = chosen === item.answer;
+              if (isCorrect) {
+                audioEngine.playSuccess();
+                combo++;
+                bossHP -= 20;
+                score += 250 + combo * 40;
+                this.showToast(`SERANGAN KRITIS! Ketidakstabilan Boss -20%`, 'emerald');
+              } else {
+                audioEngine.playError();
+                combo = 0;
+                playerHP -= 34;
+                this.showToast(`GELOMBANG RADIASI! Perisai -34%`, 'orange');
+              }
+
+              reviewLog.push({
+                q: item.q,
+                userAns: item.options[chosen],
+                correctAns: item.options[item.answer],
+                isCorrect,
+                exp: item.exp
+              });
+
+              idx++;
+              renderBossTurn();
+            });
+          });
+        };
+
+        renderBossTurn();
+      }
+
+      /**
+       * =====================================================================
+       * POST-MISSION DEBRIEFING & STEP-BY-STEP REVIEW
+       * =====================================================================
+       */
+      renderDebrief(container, data) {
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto w-full space-y-5">
+            <div class="cyber-panel rounded-2xl p-6 text-center space-y-4">
+              <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-xs font-bold">
+                LAPORAN DEBRIEFING LABORATORIUM
+              </div>
+              <h2 class="font-display font-black text-xl sm:text-2xl text-white">${data.title}</h2>
+
+              <div class="grid grid-cols-3 gap-3 pt-2">
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <div class="text-[10px] font-mono text-slate-400">TOTAL SKOR</div>
+                  <div class="font-display font-extrabold text-lg sm:text-xl text-cyan-300 mt-0.5">${data.score}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <div class="text-[10px] font-mono text-slate-400">AKURASI</div>
+                  <div class="font-display font-extrabold text-lg sm:text-xl text-emerald-400 mt-0.5">${data.accuracy}%</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <div class="text-[10px] font-mono text-slate-400">MAX KOMBO</div>
+                  <div class="font-display font-extrabold text-lg sm:text-xl text-orange-400 mt-0.5">${data.maxCombo}x</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="app.navigate('hub')" class="cyber-btn px-5 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-display font-bold text-xs">
+                  KEMBALI KE HUB
+                </button>
+                ${data.nextView && data.nextView !== 'hub' ? `
+                  <button onclick="app.navigate('${data.nextView}')" class="cyber-btn px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-display font-extrabold text-xs">
+                    SEKTOR BERIKUTNYA →
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Step-by-Step Review -->
+            <div class="cyber-panel rounded-2xl p-5 space-y-3">
+              <h3 class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase tracking-wider">EVALUASI & PEMBAHASAN LANGKAH DEMI LANGKAH</h3>
+              <div class="space-y-3">
+                ${data.reviewLog.map((r, i) => `
+                  <div class="p-4 rounded-xl bg-slate-900/80 border ${r.isCorrect ? 'border-emerald-500/30' : 'border-rose-500/35'} text-xs space-y-1.5">
+                    <div class="flex items-center justify-between font-mono">
+                      <span class="font-bold ${r.isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${r.isCorrect ? '✓ BENAR' : '✕ PERLU PERBAIKAN'} • SOAL #${i + 1}
+                      </span>
+                    </div>
+                    <p class="text-slate-200 font-medium">${r.q}</p>
+                    <p class="text-slate-400">Jawaban Anda: <span class="${r.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${r.userAns}</span></p>
+                    ${!r.isCorrect ? `<p class="text-emerald-300">Kunci Jawaban: ${r.correctAns}</p>` : ''}
+                    <p class="text-cyan-200/90 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 mt-1">${r.exp}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Boot Application on Window Load
+    let app;
+    window.onload = () => {
+      const bgSim = new AmbientMolecularCanvas('bg-molecular-canvas');
+      bgSim.animate();
+      app = new ChemNexusApp();
+    };
+  </script>
+</body>
+</html>
